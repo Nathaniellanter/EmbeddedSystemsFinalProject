@@ -52,55 +52,7 @@ while( 1 )
             ser_write((char)packet_sum);
             }
 
-        /* Task 1.3: 75 cm threshold per the handout */
-
-        /*FINAL PROJECT task 2: greater than 200 cm is green, 
-        100-200 is yellow, 60-100 is red brake hard, less than 60 is flashing red */ /*still need to add signals in logic so*/
-        /*green*/
-
-
-        //NOW REDUNDANT SINCE CODE IS ALSO IN ARDUINO2
-        static uint8_t flash_state = OFF;
-        static unsigned long last_flash_time = 0;
-         if (dist > 200 ) 
-            {
-            gpio_write(GPIO_13, OFF);   /* red */
-            gpio_write(GPIO_12, ON);   /* green */
-            gpio_write(GPIO_11, OFF);   /* Blue */
-            
-            }
-            /*yellow*/
-
-            
-        else if (dist <= 200 && dist > 100) 
-            {
-            gpio_write(GPIO_13, ON);    /* red */
-            gpio_write(GPIO_12, ON);   /* green */
-            gpio_write(GPIO_11, OFF); /*blue*/
-            }
-        
-        /*red*/
-        else if (dist <= 100 && dist > 60) 
-            {
-            gpio_write(GPIO_13, ON);    /* red */
-            
-            gpio_write(GPIO_12, OFF);   /* green */
-            gpio_write(GPIO_11, OFF);    /* blue */
-            }
-        /*flashing red*/
-        else if (dist <= 60) 
-            {
-            unsigned long now = millis();
-            if (now - last_flash_time >= 100UL)
-                {
-                flash_state = !flash_state;
-                last_flash_time = now;
-                }
-            gpio_write(GPIO_13, flash_state);    /* red */
-            
-            gpio_write(GPIO_12, OFF);   /* green */
-            gpio_write(GPIO_11, OFF);    /* blue */
-            }
+       
         /* print about once per second (100 frames/sec) */
         if (++frame_count >= 10) 
             {
