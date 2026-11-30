@@ -75,32 +75,9 @@ static uint16_t read_distance()
 
 static void print_distance(uint16_t distance)
 {
-    char digits[5];
-    uint8_t digit_count = 0;
-
-    do
-    {
-        digits[digit_count++] = (char)('0' + (distance % 10));
-        distance /= 10;
-    } while (distance > 0);
-
-    ser_write('D');
-    ser_write('i');
-    ser_write('s');
-    ser_write('t');
-    ser_write('a');
-    ser_write('n');
-    ser_write('c');
-    ser_write('e');
-    ser_write(':');
-    ser_write(' ');
-
-    while (digit_count > 0)
-    {
-        ser_write(digits[--digit_count]);
-    }
-
-    ser_printline(" cm");
+    char output[20];
+    snprintf(output, sizeof(output), "Distance: %u cm", (unsigned int)distance);
+    ser_printline(output);
 }
 
 void setup()
