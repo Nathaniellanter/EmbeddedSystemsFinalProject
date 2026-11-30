@@ -9,9 +9,6 @@
 
 void setup() 
 {
-gpio_mode(GPIO_13, GPIO_OUTPUT);
-gpio_mode(GPIO_12, GPIO_OUTPUT);
-gpio_mode(GPIO_11, GPIO_OUTPUT);   /* ADDED (Task 1.5, blue LED) */
 
 uart_init();
 
