@@ -206,13 +206,13 @@ static void update_temperature_led(int32_t temperature_tenths_c)
         gpio_write(GPIO_3, OFF);
         gpio_write(GPIO_2, ON);
     }
-    else if (temperature_tenths_f <= 800)
+    else if (temperature_tenths_f <= 800 && temperature_tenths_f >= 700)
     {
         gpio_write(GPIO_4, OFF);
         gpio_write(GPIO_3, ON);
         gpio_write(GPIO_2, OFF);
     }
-    else
+    else //red
     {
         gpio_write(GPIO_4, ON);
         gpio_write(GPIO_3, OFF);
