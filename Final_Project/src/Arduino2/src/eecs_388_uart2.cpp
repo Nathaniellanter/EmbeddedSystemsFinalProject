@@ -23,15 +23,40 @@ static const unsigned long steering_interval_ms = 1000UL;
 static Servo steering_servo;
 static uint8_t steering_index = 0;
 static unsigned long last_steering_update = 0;
+static bool steering_active = false;
 
 static void update_steering()
 {
+if (!steering_active)
+    {
+    return;
+    }
 unsigned long now = millis();
 if (now - last_steering_update >= steering_interval_ms)
     {
     steering_index = (steering_index + 1) % (sizeof(steering_angles) / sizeof(steering_angles[0]));
     steering_servo.write(steering_angles[steering_index]);
     last_steering_update = now;
+    }
+}
+
+static void stop_steering()
+{
+    if (steering_active)
+    {
+        steering_servo.detach();
+        steering_active = false;
+    }
+}
+
+static void resume_steering()
+{
+    if (!steering_active)
+    {
+        steering_servo.attach(GPIO_9);
+        steering_servo.write(steering_angles[steering_index]);
+        last_steering_update = millis();
+        steering_active = true;
     }
 }
 
@@ -195,6 +220,19 @@ static void update_temperature_led(int32_t temperature_tenths_c)
     }
 }
 
+static void update_servo_temperature_safety(int32_t temperature_tenths_c)
+{
+    int32_t temperature_tenths_f = (temperature_tenths_c * 9) / 5 + 320;
+
+    if (temperature_tenths_f > 800)
+    {
+        stop_steering();
+        return;
+    }
+
+    resume_steering();
+}
+
 void setup()
 {
     uart_init();
@@ -214,9 +252,14 @@ void setup()
     gpio_write(GPIO_3, OFF);
     gpio_write(GPIO_2, OFF);
 
-    steering_servo.attach(GPIO_9);
-    steering_servo.write(steering_angles[steering_index]);
-    last_steering_update = millis();
+    if (bmp180_ready)
+    {
+        resume_steering();
+    }
+    else
+    {
+        stop_steering();
+    }
 
     return;
 }
@@ -248,10 +291,12 @@ void loop()
         {
             print_temperature(temperature_tenths_c);
             update_temperature_led(temperature_tenths_c);
+            update_servo_temperature_safety(temperature_tenths_c);
         }
         else
         {
             ser_printline("BMP180 temperature read failed");
+            stop_steering();
         }
         last_temperature_print = millis();
     }
